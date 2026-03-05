@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Профиль — ЗАЩИЩЁННАЯ версия</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0f1a12;
+      color: #c8e6c9;
+      padding: 40px 20px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    .safe-banner {
+      background: #2e7d32;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    h1 { font-size: 1.5rem; margin-bottom: 20px; color: #81c784; }
+    h2 { font-size: 1.1rem; margin: 28px 0 14px; color: #aaa; }
+
+    .profile-card {
+      background: #1b2e1e;
+      border: 1px solid #2e7d32;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .profile-card p { margin-bottom: 8px; font-size: 0.95rem; }
+    .profile-card span { color: #81c784; }
+
+    .alert {
+      background: #1b3a1e;
+      border-left: 3px solid #2e7d32;
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: #81c784;
+    }
+
+    form { display: flex; flex-direction: column; gap: 12px; }
+    input[type="email"] {
+      background: #1b2e1e;
+      border: 1px solid #2e7d32;
+      border-radius: 6px;
+      color: #c8e6c9;
+      padding: 10px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+    }
+    button {
+      align-self: flex-start;
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+    }
+    button:hover { background: #1b5e20; }
+
+    .token-info {
+      margin-top: 28px;
+      padding: 14px;
+      background: #142018;
+      border: 1px solid #2e7d32;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.8;
+    }
+    .token-info h3 { color: #81c784; margin-bottom: 8px; }
+    .token-info code {
+      background: #1b2e1e;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #fff59d;
+      word-break: break-all;
+    }
+    .token-info ul { padding-left: 18px; color: #a5d6a7; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="safe-banner">✅ ЗАЩИЩЁННАЯ ВЕРСИЯ — CSRF-токены активны</div>
+
+    <h1>Профиль пользователя</h1>
+
+    <% if (message === 'email_updated') { %>
+      <div class="alert">📧 Email успешно обновлён!</div>
+    <% } %>
+
+    <div class="profile-card">
+      <p>Имя: <span><%= user.name %></span></p>
+      <p>Email: <span><%= user.email %></span></p>
+    </div>
+
+    <h2>Сменить email</h2>
+    <form action="/update-email" method="POST">
+      <%# Скрытое поле с CSRF-токеном — обязательно для каждой формы %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="email" name="email" placeholder="новый@email.com" required>
+      <button type="submit">Обновить</button>
+    </form>
+
+    <div class="token-info">
+      <h3>🛡️ Как работает защита:</h3>
+      <ul>
+        <li>Сервер генерирует уникальный токен для каждой сессии</li>
+        <li>Токен встраивается в форму как скрытое поле <code>_csrf</code></li>
+        <li>При отправке формы сервер сверяет токен</li>
+        <li>Вредоносный сайт не знает токен → запрос отклоняется (403)</li>
+      </ul>
+      <br>
+      Текущий токен: <code><%= csrfToken %></code>
+    </div>
+
+  </div>
+</body>
+</html>
